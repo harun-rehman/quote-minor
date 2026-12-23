@@ -2,7 +2,7 @@
 <title>Line rounding · quote-minor</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142e33;font:16px/1.5 system-ui,sans-serif}main{width:min(920px,92%);margin:6vh auto}header,dt,dd{font-variant-numeric:tabular-nums}header{display:flex;justify-content:space-between;border-bottom:1px solid #b4c4bc;padding-bottom:16px;font:600 14px monospace}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.05em;margin:28px 0 0;line-height:1.08}p{margin:12px 0 24px;color:#455d5e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}form,aside,details{padding:clamp(18px,3vw,30px);border-radius:16px;background:white}label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}input{display:block;width:100%;margin-top:4px;padding:8px 12px;font:18px monospace;border:1px solid #9bb3af;border-radius:6px}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600;background:#e5efeb;color:#143e40}aside{background:#103238;color:white}strong{color:#ffca86;display:block;font-size:clamp(24px,4vw,38px);overflow-wrap:anywhere;margin:8px 0 24px}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #426064;padding:12px 0}dd{margin:0;text-align:right;overflow-wrap:anywhere}details{margin:18px 0}summary{cursor:pointer;font-weight:bold}pre{overflow:auto}small{display:block;color:#c5dad6}footer{font-size:13px}a{color:#165d64}@media(max-width:680px){.grid{grid-template-columns:1fr}main{margin:24px auto}}
-</style><main><header><span>quote-minor / 0.1.0</span><span>OFFLINE</span></header><h1>Line rounding</h1><p>Compare one combined line with separate single-unit lines.</p><div class="grid"><form><label>Units · 1–1000<input type="number" step="any" required min="0" value="2"></label><label>Unit price · minor units<input type="number" step="any" required min="0" value="1"></label><label>Discount · basis points<input type="number" step="any" required min="0" value="0"></label><label>Tax · basis points<input type="number" step="any" required min="0" value="5000"></label><button type="reset">Reset example</button></form><aside aria-live="polite"><span id="caption"></span><strong id="result"></strong><dl></dl><small>100 basis points = 1%. Discounts and tax each round half up per line. The code below calculates the combined line.</small></aside></div>
+</style><main><header><span>quote-minor / 0.1.0</span><span>OFFLINE</span></header><h1>Line rounding</h1><p>Compare one combined line with separate single-unit lines.</p><div class="grid"><form><label>Units · 1–1000<input type="number" step="any" required min="0" value="2"></label><label>Unit price · minor units<input type="number" step="any" required min="0" value="1"></label><label>Discount · basis points<input type="number" step="any" required min="0" value="0"></label><label>Tax · basis points<input type="number" step="any" required min="0" value="5000"></label><button type="reset">Reset example</button></form><aside aria-live="polite"><span id="caption"></span><strong id="result"></strong><dl></dl><small>100 basis points = 1%. Discounts and tax each round half up per line. The code below prints the total for one combined line and for separate single-unit lines.</small></aside></div>
 <details><summary>Use these values in JavaScript</summary><pre></pre></details><footer>No tracking or storage. All calculations run in this tab. · <a href="https://www.npmjs.com/package/@harunrehman91/quote-minor">npm</a> · <a href="https://github.com/harun-rehman/quote-minor/issues">Feedback</a> · <a href="https://github.com/harun-rehman/quote-minor/blob/main/LICENSE">MIT license</a></footer></main>
 <script>
 /* MIT License
@@ -68,7 +68,7 @@ const item={quantity,unitMinor,discountBps,taxBps}
 const one=quote([item]).totals
 const many=quote(Array.from({length:quantity},()=>({...item,quantity:1}))).totals
 return ['Split minus combined',String(many.total-one.total)+(Math.abs(many.total-one.total)===1?' minor unit':' minor units'),[
- ['Combined total',one.total],['Split total',many.total],['Tax · combined / split',one.tax+' / '+many.tax],['Discount · combined / split',one.discount+' / '+many.discount]],'quote',[[item]]]
+ ['Combined total',one.total],['Split total',many.total],['Tax · combined / split',one.tax+' / '+many.tax],['Discount · combined / split',one.discount+' / '+many.discount]],item]
 
 }
 const el=s=>document.querySelector(s)
@@ -76,7 +76,7 @@ function update(){
  el('dl').replaceChildren()
  el('pre').textContent=''
  try{
- const [caption,result,rows,fn,args]=calculate(Array.from(document.querySelectorAll('input'),x=>x.valueAsNumber))
+ const [caption,result,rows,item]=calculate(Array.from(document.querySelectorAll('input'),x=>x.valueAsNumber))
  el('#caption').textContent=caption
  el('#result').textContent=result
  for(const [name,value] of rows){
@@ -88,7 +88,14 @@ function update(){
  }
  el('dl').append(div)
  }
- el('pre').textContent="import { "+fn+" } from '@harunrehman91/quote-minor'\n\nconst result = "+fn+"("+args.map(a=>JSON.stringify(a,null,2)).join(', ')+")\nconsole.log(result)"
+ el('pre').textContent=[
+  "import { quote } from '@harunrehman91/quote-minor'",
+  '',
+  'const item = '+JSON.stringify(item,null,2),
+  'const combined = quote([item]).totals',
+  'const split = quote(Array.from({ length: item.quantity }, () => ({ ...item, quantity: 1 }))).totals',
+  'console.log({ combined: combined.total, split: split.total })'
+ ].join('\n')
  }catch(e){el('#caption').textContent='Check your inputs';el('#result').textContent=e.message}
 }
 el('form').oninput=update
